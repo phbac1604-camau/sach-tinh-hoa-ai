@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+Kho_Sach_Tinh_Hoa_AI/
+.env
+.env.*
+*.key
+*.pem
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

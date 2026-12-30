@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ Lý Dịch &amp; Nghe Sách Tinh Hoa AI — Tủ Sách Cục Bộ</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=1" />
+</head>
+<body>
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Sticky Navbar -->
+  <header class="top-navbar">
+    <div class="top-navbar-inner">
+      <div class="brand-row">
+        <div class="brand-logo" aria-hidden="true">📖</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Trợ Lý Dịch &amp; Nghe Sách Tinh Hoa</h1>
+          <div id="brandSubtitle" class="brand-subtitle">
+            Lớp 1: Edge Neural TTS Tiếng Việt • Đang lưu an toàn 100% tại Kho_Sach_Tinh_Hoa_AI trên máy tính
+          </div>
+        </div>
+      </div>
+      <nav class="top-actions" aria-label="Công cụ chính">
+        <button id="openAddBookBtn" class="btn btn-primary" type="button">➕ Thêm Sách Mới</button>
+        <button id="openQrBtn" class="btn btn-soft" type="button">📱 Nghe trên Điện thoại (Mã QR)</button>
+        <button id="giftPackageBtn" class="btn" type="button">🎁 Đóng gói Tặng Bạn Bè (1-Click)</button>
+        <button id="openVaultBtn" class="btn hide-mobile" type="button">📂 Kho Sách Cục Bộ</button>
+        <button id="openSyncBtn" class="btn hide-mobile" type="button">☁️ Sao lưu &amp; Đồng bộ</button>
+        <button id="openAiKeysBtn" class="btn hide-mobile" type="button">⚙️ Khóa AI dự phòng</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="workspace-grid">
+    <!-- Left Sidebar -->
+    <aside class="card-panel sidebar-panel" aria-label="Mục lục sách">
+      <div class="book-picker-row">
+        <select id="bookSelect" class="form-select" aria-label="Chọn cuốn sách trong Kho Tinh Hoa">
+          <option value="">-- Đang tải kho sách... --</option>
+        </select>
+        <button id="deleteBookBtn" class="btn btn-sm btn-danger" type="button" title="Xóa cuốn sách đang chọn" aria-label="Xóa sách">🗑️</button>
+      </div>
+
+      <!-- Unfinished Checkpoint Banner -->
+      <div id="resumeCheckpointBanner" class="resume-banner hidden">
+        <div id="resumeCheckpointText"></div>
+        <button id="resumeCheckpointBtn" class="btn btn-primary btn-sm" type="button">▶ Làm tiếp từ đúng trang đang dở</button>
+      </div>
+
+      <!-- Live TOC Search -->
+      <input
+        id="tocSearchInput"
+        class="form-input toc-search"
+        type="search"
+        placeholder="🔍 Tìm nhanh chương, phần hoặc từ khóa..."
+        autocomplete="off"
+      />
+
+      <!-- Chapter / Segment Tree -->
+      <div id="tocContainer" class="toc-scroll"></div>
+
+      <!-- Sidebar Footer Exports -->
+      <div id="bookDownloadFooter" class="sidebar-footer">
+        <button id="dlWordBtn" class="btn btn-sm" type="button">📄 Tải bản Word</button>
+        <button id="dlPdfBtn" class="btn btn-sm" type="button">📕 Tải bản PDF</button>
+        <button id="dlBilingualBtn" class="btn btn-sm" type="button">🌐 Word Song ngữ</button>
+        <button id="openFavoritesBtn" class="btn btn-sm btn-soft" type="button">💛 Sổ Tay Tâm Đắc (0)</button>
+      </div>
+    </aside>
+
+    <!-- Right Reader Panel -->
+    <section class="card-panel reader-panel" aria-label="Khu vực đọc và nghe sách">
+      <!-- Empty Library Hero -->
+      <div id="emptyHeroBox" class="empty-library-hero hidden">
+        <div style="font-size: 3rem;">📚</div>
+        <h2 style="margin: 0; color: var(--brand);">Kho Sách Tinh Hoa đang trống</h2>
+        <p style="margin: 0; color: var(--text-secondary); max-width: 460px;">
+          Hãy tải lên tệp PDF, Word (.docx), EPUB, TXT hoặc bộ ảnh trang sách để bắt đầu nghe giọng đọc tiếng Việt truyền cảm.
+        </p>
+        <button id="emptyAddBtn" class="btn btn-primary" type="button">➕ Thêm Sách Mới Ngay</button>
+      </div>
+
+      <div id="readerMainContent">
+        <!-- Reader Toolbar -->
+        <div class="reader-toolbar">
+          <div class="font-group" role="group" aria-label="Cỡ chữ">
+            <button class="btn btn-sm font-btn active" data-size="1.28rem" type="button">A</button>
+            <button class="btn btn-sm font-btn" data-size="1.48rem" type="button">A+</button>
+            <button class="btn btn-sm font-btn" data-size="1.72rem" type="button">A++</button>
+          </div>
+          <button id="themeToggleBtn" class="btn btn-sm" type="button">🌙 Nền tối dịu mắt</button>
+          <button id="lyricsToggleBtn" class="btn btn-sm" type="button">💿 Ẩn lời (Chỉ nghe)</button>
+          <label class="bilingual-switch">
+            <input id="bilingualSwitch" type="checkbox" />
+            <span>Hiện song ngữ (Gốc + Việt)</span>
+          </label>
+          <button id="summaryBtn" class="btn btn-sm btn-accent" type="button">✨ Nghe tóm tắt 1 phút</button>
+          <button id="saveFavoriteBtn" class="btn btn-sm btn-soft" type="button">💛 Lưu câu tâm đắc</button>
+        </div>
+
+        <!-- Status & Voice Engine Banner -->
+        <div class="silent-shield-banner">
+          <span id="playerStateBanner">🔇 Đang ở chế độ Im Lặng — Chỉ cất tiếng khi bạn chủ động bấm nút Nghe.</span>
+          <span id="voiceEngineBadge" class="engine-badge">🎙️ Giọng chuẩn Tiếng Việt</span>
+        </div>
+
+        <!-- Segment Header -->
+        <div class="segment-header">
+          <h2 id="currentSegmentTitle" class="segment-title">Đang chọn sách...</h2>
+          <div id="currentSegmentMeta" class="segment-meta"></div>
+        </div>
+
+        <!-- 1-Minute Summary Callout -->
+        <div id="oneMinuteSummaryBox" class="summary-callout hidden">
+          <div class="summary-callout-head">
+            <span id="summaryCalloutTitle" class="summary-callout-title">✨ Tinh túy 1 phút</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <button id="playSummaryBtn" class="btn btn-sm btn-primary" type="button">▶ Nghe bản tóm tắt</button>
+              <button id="closeSummaryBtn" class="btn btn-sm" type="button">✕ Đóng</button>
+            </div>
+          </div>
+          <p id="summaryCalloutText" class="summary-callout-body"></p>
+        </div>
+
+        <!-- Sentence Karaoke Flow -->
+        <div id="sentencesFlowContainer" class="sentences-flow"></div>
+
+        <!-- Vinyl Disc Audio-Only Stage -->
+        <div id="vinylDiscStage" class="vinyl-stage hidden">
+          <div id="vinylDiscEl" class="vinyl-disc"></div>
+          <div id="vinylCaption" class="vinyl-caption">Bấm nút Nghe để thưởng thức cuốn sách bằng tai.</div>
+          <button id="vinylShowTextBtn" class="btn btn-sm" type="button">📖 Hiện lại lời văn</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden HTML5 Audio Element (Strictly Silent Start: NO autoplay) -->
+  <audio id="mainAudio" preload="none"></audio>
+  <audio id="summaryAudio" preload="none"></audio>
+
+  <!-- Fixed Bottom Audio Player Dock -->
+  <footer id="playerDock" class="player-dock">
+    <div class="player-dock-inner">
+      <div class="timeline-row">
+        <span id="nowPlayingLabel" class="now-playing-label">Sẵn sàng phát</span>
+        <input id="timelineRange" class="timeline-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Tiến độ âm thanh" />
+        <span id="timeCounterLabel" class="time-counter">00:00 / 00:00</span>
+      </div>
+      <div class="controls-row">
+        <div class="transport-group">
+          <button id="rewind15Btn" class="btn btn-sm" type="button">⏪ Lùi 15s</button>
+          <button id="mainPlayBtn" class="btn btn-play-giant" type="button">▶ Nghe</button>
+          <button id="stopBtn" class="btn btn-sm" type="button">⏹ Dừng</button>
+          <button id="forward15Btn" class="btn btn-sm" type="button">Tiến 15s ⏩</button>
+        </div>
+        <div class="options-group">
+          <select id="voiceSelect" class="form-select" aria-label="Chọn giọng đọc">
+            <option value="nu_bac">Giọng: Nữ miền Bắc nhẹ nhàng</option>
+            <option value="nu_nam">Giọng: Nữ miền Nam ấm áp</option>
+            <option value="nam_tram">Giọng: Nam trầm ấm</option>
+          </select>
+          <select id="speedSelect" class="form-select" aria-label="Chọn tốc độ đọc">
+            <option value="0.85">Tốc độ: 0.85x (Chậm rãi)</option>
+            <option value="0.95">Tốc độ: 0.95x</option>
+            <option value="1.0" selected>Tốc độ: 1.0x (Chuẩn)</option>
+            <option value="1.15">Tốc độ: 1.15x</option>
+            <option value="1.25">Tốc độ: 1.25x (Nhanh)</option>
+          </select>
+          <select id="playModeSelect" class="form-select" aria-label="Chọn chế độ phát">
+            <option value="continuous">Chế độ: Nghe liên tiếp tự chuyển đoạn</option>
+            <option value="single">Chế độ: Nghe hết đoạn tự dừng</option>
+          </select>
+          <button id="sleepTimerBtn" class="btn btn-sm" type="button">😴 Hẹn giờ tắt ngủ</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Mini FAB -->
+  <div id="mobileMiniFab" class="mobile-mini-fab">
+    <button id="mobilePlayBtn" class="btn btn-sm btn-primary" type="button">▶ Nghe</button>
+    <button id="mobileSleepBtn" class="btn btn-sm" type="button">😴</button>
+    <button id="mobileExpandDockBtn" class="btn btn-sm" type="button">🎛️ ▲</button>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Add Book Modal -->
+  <div id="addBookModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addBookTitle">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 id="addBookTitle" class="modal-title">➕ Thêm Sách Mới vào Kho Tinh Hoa</h3>
+        <button class="modal-close" data-close="addBookModal" type="button">✕</button>
+      </div>
+
+      <div class="tab-row">
+        <button id="tabUploadFile" class="btn btn-sm tab-btn active" type="button">📁 Tải tệp / Ảnh trang sách</button>
+        <button id="tabGdrive" class="btn btn-sm tab-btn" type="button">☁️ Dán liên kết Google Drive</button>
+      </div>
+
+      <div id="uploadTabPanel">
+        <div id="dropzoneArea" class="dropzone-area">
+          <div style="font-size: 2rem;">📄</div>
+          <div style="font-weight: 700; margin-top: 4px;">Kéo thả tệp sách vào đây hoặc bấm để chọn</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+            Hỗ trợ: PDF (có chữ), Word (.docx), EPUB, TXT, hoặc ảnh trang sách (.jpg/.png/.webp)
+          </div>
+          <input id="bookFileInput" type="file" multiple accept=".pdf,.docx,.epub,.txt,.md,.jpg,.jpeg,.png,.webp" class="hidden" />
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center;">
+          <button id="pickFolderBtn" class="btn btn-sm" type="button">📁 Chọn thư mục ảnh trang sách</button>
+          <input id="bookFolderInput" type="file" webkitdirectory multiple accept="image/*" class="hidden" />
+          <span id="selectedFilesLabel" style="font-size: 0.82rem; color: var(--text-secondary);">Chưa chọn tệp nào</span>
+        </div>
+      </div>
+
+      <div id="gdriveTabPanel" class="hidden">
+        <div class="field-group">
+          <label class="field-label" for="gdriveUrlInput">Liên kết Google Drive (đã bật chia sẻ công khai)</label>
+          <input id="gdriveUrlInput" class="form-input" type="url" placeholder="Ví dụ: https://drive.google.com/file/d/..." />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="newBookTitleInput">Tên cuốn sách (để trống sẽ tự lấy theo tên tệp)</label>
+        <input id="newBookTitleInput" class="form-input" type="text" placeholder="Ví dụ: Đắc Nhân Tâm - Dale Carnegie" />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label class="field-label" for="newBookSegMin">Độ dài mỗi phần nghe</label>
+          <select id="newBookSegMin" class="form-select">
+            <option value="5">~5 phút / phần (khuyên dùng)</option>
+            <option value="7">~7 phút / phần</option>
+            <option value="10">~10 phút / phần</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newBookVoice">Giọng đọc mặc định</label>
+          <select id="newBookVoice" class="form-select">
+            <option value="nu_bac">Nữ miền Bắc nhẹ nhàng</option>
+            <option value="nu_nam">Nữ miền Nam ấm áp</option>
+            <option value="nam_tram">Nam trầm ấm</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="bilingual-switch" style="width: fit-content;">
+        <input id="newBookBilingualCheck" type="checkbox" />
+        <span>Dịch &amp; lưu kèm Song Ngữ (Gốc + Tiếng Việt) nếu có Khóa AI</span>
+      </label>
+
+      <div id="processingProgressBox" class="progress-box hidden">
+        <div style="display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700;">
+          <span id="processingMsg">Đang xử lý...</span>
+          <span id="processingPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="processingFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" data-close="addBookModal" type="button">Đóng</button>
+        <button id="startProcessBookBtn" class="btn btn-primary" type="button">🚀 Bắt đầu Lọc Tinh Hoa &amp; Dịch Sách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Mobile QR Code Modal -->
+  <div id="qrModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">📱 Nghe trên Điện thoại (Mã QR)</h3>
+        <button class="modal-close" data-close="qrModal" type="button">✕</button>
+      </div>
+      <div class="qr-wrap">
+        <img id="qrImage" src="" alt="Mã QR mở tủ sách trên điện thoại" />
+        <a id="qrLinkText" href="#" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 700; word-break: break-all;"></a>
+        <button id="copyQrLinkBtn" class="btn btn-sm btn-soft" type="button">📋 Sao chép đường dẫn</button>
+      </div>
+      <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
+        💡 Đảm bảo điện thoại và máy tính đang dùng chung <strong>cùng mạng Wi-Fi</strong>. Khi quét mã, giao diện dọc tự động tối ưu và hỗ trợ điều khiển ngay trên màn hình khóa.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Gift Package Modal -->
+  <div id="giftModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">🎁 Gói Quà Tặng Bạn Bè (Đã Làm Sạch Riêng Tư)</h3>
+        <button class="modal-close" data-close="giftModal" type="button">✕</button>
+      </div>
+      <div id="giftModalBody" style="font-size: 0.9rem; line-height: 1.65; color: var(--text-secondary);"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" data-close="giftModal" type="button">Đóng</button>
+        <a id="giftDownloadLink" class="btn btn-primary" href="#" download>⬇️ Tải gói quà (.zip)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Sleep Timer Modal -->
+  <div id="sleepModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">😴 Hẹn giờ tắt ngủ êm dịu</h3>
+        <button class="modal-close" data-close="sleepModal" type="button">✕</button>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Cách 1: Đếm ngược nhanh</span>
+        <div class="sleep-pills">
+          <button class="btn sleep-preset-btn" data-mins="15" type="button">15 phút</button>
+          <button class="btn sleep-preset-btn" data-mins="30" type="button">30 phút</button>
+          <button class="btn sleep-preset-btn" data-mins="45" type="button">45 phút</button>
+          <button class="btn sleep-preset-btn" data-mins="60" type="button">60 phút</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Cách 2: Hẹn tắt theo khung giờ đồng hồ</span>
+        <div class="sleep-clock-row">
+          <div>
+            <label class="field-label" for="sleepFromTime" style="font-weight: 500;">Từ khung giờ</label>
+            <input id="sleepFromTime" class="form-input" type="time" value="21:30" />
+          </div>
+          <div>
+            <label class="field-label" for="sleepToTime" style="font-weight: 500;">Đến đúng giờ tự tắt</label>
+            <input id="sleepToTime" class="form-input" type="time" value="22:15" />
+          </div>
+        </div>
+        <button id="enableClockSleepBtn" class="btn btn-accent" type="button" style="margin-top: 8px;">⏰ Bật hẹn tắt theo giờ đồng hồ</button>
+      </div>
+      <div id="sleepStatusNote" style="font-size: 0.84rem; color: var(--text-secondary);">
+        Âm lượng sẽ tự động nhỏ dần êm ái trong 10 giây cuối và tự lưu vị trí đang nghe.
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 8px;">
+        <button id="cancelSleepBtn" class="btn btn-danger btn-sm hidden" type="button">Tắt hẹn giờ</button>
+        <button class="btn" data-close="sleepModal" type="button" style="margin-left: auto;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Favorites Notebook Modal -->
+  <div id="favoritesModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 class="modal-title">💛 Sổ Tay Tâm Đắc</h3>
+        <button class="modal-close" data-close="favoritesModal" type="button">✕</button>
+      </div>
+      <div id="favoritesListContainer" class="fav-list"></div>
+      <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <button id="downloadFavoritesDocxBtn" class="btn btn-soft" type="button">📄 Tải Sổ Tay (.docx)</button>
+        <button class="btn" data-close="favoritesModal" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Backup & Sync Modal -->
+  <div id="syncModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">☁️ Sao lưu &amp; Đồng bộ Kho Sách</h3>
+        <button class="modal-close" data-close="syncModal" type="button">✕</button>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Sao lưu toàn bộ tủ sách về máy (1-Click)</span>
+        <a href="/api/backup-all" class="btn btn-soft" style="width: fit-content;" download>📦 Tải bản sao lưu toàn bộ (.zip)</a>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="syncFolderInput">Thư mục đồng bộ tự động (Google Drive / OneDrive trên máy tính)</label>
+        <input id="syncFolderInput" class="form-input" type="text" placeholder="Ví dụ: G:\My Drive\Kho_Sach_Tinh_Hoa_AI" />
+        <div style="font-size: 0.78rem; color: var(--text-muted);">
+          Khi đặt đường dẫn hợp lệ, mỗi lần lưu tiến độ, câu tâm đắc hoặc thêm sách, hệ thống tự động sao chép sang thư mục đó.
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" data-close="syncModal" type="button">Đóng</button>
+        <button id="saveSyncFolderBtn" class="btn btn-primary" type="button">💾 Lưu cấu hình đồng bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Backup AI Keys Modal -->
+  <div id="aiKeysModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Khóa AI dự phòng (Tùy chọn)</h3>
+        <button class="modal-close" data-close="aiKeysModal" type="button">✕</button>
+      </div>
+      <div style="font-size: 0.82rem; color: var(--text-secondary); background: var(--bg-soft); padding: 10px 12px; border-radius: 10px;">
+        💡 Đọc sách, nghe giọng đọc tiếng Việt Edge Neural, tóm tắt cục bộ và xuất Word/PDF đều hoạt động <strong>không cần bất kỳ API Key nào</strong>.
+        Khóa AI chỉ lưu cục bộ trên trình duyệt của bạn, dùng khi muốn dịch song ngữ tự động, OCR ảnh trang sách hoặc tóm tắt AI nâng cao.
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="keyGemini">Gemini API Key</label>
+        <input id="keyGemini" class="form-input" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="keyDeepseek">DeepSeek API Key</label>
+        <input id="keyDeepseek" class="form-input" type="password" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="keyOpenai">OpenAI API Key</label>
+        <input id="keyOpenai" class="form-input" type="password" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="keyCustomEndpoint">Custom Endpoint URL (tương thích OpenAI)</label>
+        <input id="keyCustomEndpoint" class="form-input" type="url" placeholder="https://..." autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="keyCustomToken">Custom Token</label>
+        <input id="keyCustomToken" class="form-input" type="password" placeholder="..." autocomplete="off" />
+      </div>
+      <div style="display: flex; justify-content: space-between; gap: 8px;">
+        <button id="clearAiKeysBtn" class="btn btn-danger btn-sm" type="button">Xóa hết khóa</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" data-close="aiKeysModal" type="button">Đóng</button>
+          <button id="saveAiKeysBtn" class="btn btn-primary" type="button">💾 Lưu khóa AI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js?v=1"></script>
+</body>
+</html>
