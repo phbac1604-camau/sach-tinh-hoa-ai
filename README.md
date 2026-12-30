@@ -1,6 +1,11 @@
-# Trợ Lý Dịch & Nghe Sách Tinh Hoa AI (Bản Cục Bộ)
+# Trợ Lý Dịch & Nghe Sách Tinh Hoa AI
 
-Ứng dụng đọc và nghe sách tinh hoa chạy trực tiếp trên máy tính của bạn (`http://localhost:8688`), lấy cảm hứng từ giao diện **Warm Book Paper** dịu mắt và trải nghiệm nghe sách thông minh.
+Ứng dụng đọc và nghe sách tinh hoa với giao diện **Warm Book Paper** dịu mắt, chạy được cả **online ngay trên GitHub Pages** lẫn **cục bộ trên máy tính (`http://localhost:8688`)**.
+
+## Dùng ngay trên trình duyệt (GitHub Pages)
+- **Trang web trực tuyến:** https://phbac1604-camau.github.io/sach-tinh-hoa-ai/
+- **Mã nguồn GitHub:** https://github.com/phbac1604-camau/sach-tinh-hoa-ai
+- Tự động chạy chế độ trình duyệt (`Web Speech API` đọc karaoke từng câu, lưu tiến độ/Sổ Tay bằng `localStorage`, tóm tắt 1 phút, xuất Word/PDF/HTML di động và thêm sách `.txt`/`.md`).
 
 ## Tính năng chính
 - **Khởi động im lặng (Silent Start):** Chỉ cất tiếng khi bạn chủ động bấm nút **Nghe**.

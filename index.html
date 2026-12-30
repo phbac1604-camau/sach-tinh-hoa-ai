@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trợ Lý Dịch &amp; Nghe Sách Tinh Hoa AI — Tủ Sách Cục Bộ</title>
-  <link rel="stylesheet" href="/static/css/style.css?v=1" />
+  <title>Trợ Lý Dịch &amp; Nghe Sách Tinh Hoa AI — Tủ Sách Tinh Hoa</title>
+  <link rel="stylesheet" href="./static/css/style.css?v=2" />
 </head>
 <body>
   <!-- Toast notifications -->
@@ -18,7 +18,7 @@
         <div class="brand-text">
           <h1 class="brand-title">Trợ Lý Dịch &amp; Nghe Sách Tinh Hoa</h1>
           <div id="brandSubtitle" class="brand-subtitle">
-            Lớp 1: Edge Neural TTS Tiếng Việt • Đang lưu an toàn 100% tại Kho_Sach_Tinh_Hoa_AI trên máy tính
+            Đang khởi tạo tủ sách tinh hoa...
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@
         <div style="font-size: 3rem;">📚</div>
         <h2 style="margin: 0; color: var(--brand);">Kho Sách Tinh Hoa đang trống</h2>
         <p style="margin: 0; color: var(--text-secondary); max-width: 460px;">
-          Hãy tải lên tệp PDF, Word (.docx), EPUB, TXT hoặc bộ ảnh trang sách để bắt đầu nghe giọng đọc tiếng Việt truyền cảm.
+          Hãy tải lên tệp văn bản (.txt, .md) hoặc khi chạy bản máy tính hỗ trợ PDF, Word (.docx), EPUB và bộ ảnh trang sách để nghe giọng đọc tiếng Việt truyền cảm.
         </p>
         <button id="emptyAddBtn" class="btn btn-primary" type="button">➕ Thêm Sách Mới Ngay</button>
       </div>
@@ -206,7 +206,7 @@
         <div id="dropzoneArea" class="dropzone-area">
           <div style="font-size: 2rem;">📄</div>
           <div style="font-weight: 700; margin-top: 4px;">Kéo thả tệp sách vào đây hoặc bấm để chọn</div>
-          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+          <div id="uploadSupportHint" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
             Hỗ trợ: PDF (có chữ), Word (.docx), EPUB, TXT, hoặc ảnh trang sách (.jpg/.png/.webp)
           </div>
           <input id="bookFileInput" type="file" multiple accept=".pdf,.docx,.epub,.txt,.md,.jpg,.jpeg,.png,.webp" class="hidden" />
@@ -283,7 +283,7 @@
         <a id="qrLinkText" href="#" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 700; word-break: break-all;"></a>
         <button id="copyQrLinkBtn" class="btn btn-sm btn-soft" type="button">📋 Sao chép đường dẫn</button>
       </div>
-      <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
+      <div id="qrNoteText" style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
         💡 Đảm bảo điện thoại và máy tính đang dùng chung <strong>cùng mạng Wi-Fi</strong>. Khi quét mã, giao diện dọc tự động tối ưu và hỗ trợ điều khiển ngay trên màn hình khóa.
       </div>
     </div>
@@ -368,9 +368,9 @@
       </div>
       <div class="field-group">
         <span class="field-label">Sao lưu toàn bộ tủ sách về máy (1-Click)</span>
-        <a href="/api/backup-all" class="btn btn-soft" style="width: fit-content;" download>📦 Tải bản sao lưu toàn bộ (.zip)</a>
+        <button id="downloadBackupBtn" class="btn btn-soft" type="button" style="width: fit-content;">📦 Tải bản sao lưu toàn bộ</button>
       </div>
-      <div class="field-group">
+      <div id="localSyncFolderSection" class="field-group">
         <label class="field-label" for="syncFolderInput">Thư mục đồng bộ tự động (Google Drive / OneDrive trên máy tính)</label>
         <input id="syncFolderInput" class="form-input" type="text" placeholder="Ví dụ: G:\My Drive\Kho_Sach_Tinh_Hoa_AI" />
         <div style="font-size: 0.78rem; color: var(--text-muted);">
@@ -392,7 +392,7 @@
         <button class="modal-close" data-close="aiKeysModal" type="button">✕</button>
       </div>
       <div style="font-size: 0.82rem; color: var(--text-secondary); background: var(--bg-soft); padding: 10px 12px; border-radius: 10px;">
-        💡 Đọc sách, nghe giọng đọc tiếng Việt Edge Neural, tóm tắt cục bộ và xuất Word/PDF đều hoạt động <strong>không cần bất kỳ API Key nào</strong>.
+        💡 Đọc sách, nghe giọng đọc tiếng Việt, tóm tắt cục bộ và xuất tài liệu đều hoạt động <strong>không cần bất kỳ API Key nào</strong>.
         Khóa AI chỉ lưu cục bộ trên trình duyệt của bạn, dùng khi muốn dịch song ngữ tự động, OCR ảnh trang sách hoặc tóm tắt AI nâng cao.
       </div>
       <div class="field-group">
@@ -425,6 +425,8 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=1"></script>
+  <script src="./static/js/books_data.js?v=2"></script>
+  <script src="./static/js/static_adapter.js?v=2"></script>
+  <script src="./static/js/app.js?v=2"></script>
 </body>
 </html>

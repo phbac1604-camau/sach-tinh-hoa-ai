@@ -21,6 +21,7 @@ from backend.book_processor import (
     start_upload_job,
 )
 from backend.config import (
+    BASE_DIR,
     DEFAULT_PORT,
     DEFAULT_VOICE_ID,
     EXPORTS_DIR,
@@ -149,7 +150,7 @@ class SyncConfigRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def serve_index() -> HTMLResponse:
-    index_path = STATIC_DIR / "index.html"
+    index_path = BASE_DIR / "index.html"
     return HTMLResponse(index_path.read_text(encoding="utf-8"))
 
 
